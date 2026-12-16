@@ -178,9 +178,8 @@ function LuxuryFinder({ search, setSearch, onSearch }) {
   const finish = () => { onSearch(); setStep(0); };
   return (
     <div className="finder-card" aria-label="Luxury stay finder">
-      <div className="finder-topline"><div><Sparkles size={15} /> Private stay concierge</div><span>{step + 1} / {steps.length}</span></div>
       <div className="finder-progress" aria-hidden="true">{steps.map((item, index) => <span className={index <= step ? 'active' : ''} key={item.label} />)}</div>
-      <div className="finder-question"><span>{steps[step].label}</span><h2>{steps[step].question}</h2></div>
+      <div className="finder-question"><h2>{steps[step].question}</h2></div>
       <div className="finder-control">
         {step === 0 && <div className="choice-grid choice-grid--cities">{['All','Jerusalem','Tel Aviv','Safed','Tiberias'].map((city) => <button type="button" className={search.city === city ? 'selected' : ''} onClick={() => setSearch({ ...search, city })} key={city}><MapPin size={17} /> {city === 'All' ? 'Anywhere in Israel' : city}</button>)}</div>}
         {step === 1 && <label className="finder-input"><CalendarDays size={21} /><input autoFocus type="date" value={search.checkIn} onChange={(e) => setSearch({ ...search, checkIn: e.target.value, checkOut: '' })} /></label>}
@@ -193,12 +192,10 @@ function LuxuryFinder({ search, setSearch, onSearch }) {
   );
 }
 
-function Hero({ search, setSearch, onSearch, onList }) {
+function Hero({ search, setSearch, onSearch }) {
   return (
     <section className="hero" id="top"><div className="hero-shade" /><div className="shell hero-content">
-      <div className="hero-copy"><div className="eyebrow eyebrow--light"><Sparkles size={15} /> Israel’s private collection of exceptional homes</div><h1>Arrive as a guest.<br /><i>Live exceptionally.</i></h1><p>Ultra-luxury short stays, personally selected and supported by a private local concierge.</p></div>
       <LuxuryFinder search={search} setSearch={setSearch} onSearch={onSearch} />
-      <div className="hero-owner"><span>Own an exceptional home in Israel?</span><button onClick={onList}>See what it could earn <ArrowRight size={16} /></button></div>
     </div></section>
   );
 }
