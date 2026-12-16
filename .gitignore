@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.env
+.env.*
+*.log
+.DS_Store
+generated_images/
+library-read-*/
+Khotel-Stays-marketplace.zip
