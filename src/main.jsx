@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
   ArrowRight, Bath, BedDouble, CalendarDays, Check, ChevronDown, ChevronLeft,
-  ChevronRight, CircleUserRound, Heart, House, KeyRound, MapPin, Menu, Minus,
+  ChevronRight, CircleUserRound, Heart, House, KeyRound, Mail, MapPin, Menu, MessageCircle, Minus,
   Search, ShieldCheck, Sparkles, Star, Users, WalletCards, X
 } from 'lucide-react';
 import './styles.css';
@@ -22,7 +22,10 @@ const properties = [
     reviews: 61,
     tag: 'Guest favourite',
     image: 'https://khotelstays.com/assets/property-1-CS5YXHOt.jpg',
-    feature: 'Old City view'
+    feature: 'Old City view',
+    size: 240,
+    description: 'A refined residence above Mamilla with a private terrace, generous entertaining spaces and uninterrupted views toward Jerusalem’s Old City walls.',
+    amenities: ['Old City view', 'Private terrace', 'Concierge', 'Premium kitchen', 'Shabbat friendly']
   },
   {
     id: 2,
@@ -38,7 +41,10 @@ const properties = [
     reviews: 43,
     tag: 'Rare find',
     image: 'https://khotelstays.com/assets/property-2-B70DpP-y.jpg',
-    feature: 'Sea view'
+    feature: 'Sea view',
+    size: 210,
+    description: 'A light-filled penthouse overlooking the Mediterranean, designed for effortless indoor-outdoor living steps from Hilton Beach.',
+    amenities: ['Sea view', 'Rooftop terrace', 'Beach access', 'Designer kitchen', 'Private parking']
   },
   {
     id: 3,
@@ -55,6 +61,9 @@ const properties = [
     tag: 'Family pick',
     image: 'https://khotelstays.com/assets/property-3-CDmjuAtm.jpg',
     feature: 'Private courtyard',
+    size: 320,
+    description: 'An elegant family home in the German Colony with original Jerusalem stone, expansive rooms and a secluded courtyard for private gatherings.',
+    amenities: ['Private courtyard', 'Family sized', 'Chef kitchen', 'Shabbat friendly', 'Quiet street'],
     crop: 'right'
   },
   {
@@ -72,6 +81,9 @@ const properties = [
     tag: 'New',
     image: 'https://khotelstays.com/assets/property-4-Bx3g2WxI.jpg',
     feature: 'Walk to the beach',
+    size: 145,
+    description: 'A carefully curated design loft in historic Neve Tzedek, combining gallery-like interiors with the best of Tel Aviv at your doorstep.',
+    amenities: ['Walk to the beach', 'Design interior', 'Balcony', 'Smart home', 'Workspace'],
     crop: 'left'
   },
   {
@@ -89,6 +101,9 @@ const properties = [
     tag: 'Pool',
     image: 'https://khotelstays.com/assets/property-1-CS5YXHOt.jpg',
     feature: 'Kinneret view',
+    size: 380,
+    description: 'A private Galilee villa created for memorable family escapes, with generous grounds and panoramic views across the Kinneret.',
+    amenities: ['Private pool', 'Kinneret view', 'Large garden', 'Outdoor dining', 'Family sized'],
     crop: 'center'
   },
   {
@@ -106,6 +121,9 @@ const properties = [
     tag: 'Peaceful',
     image: 'https://khotelstays.com/assets/property-2-B70DpP-y.jpg',
     feature: 'Historic quarter',
+    size: 120,
+    description: 'A peaceful stone hideaway woven into Safed’s Artists’ Quarter, combining historic character with discreet modern comfort.',
+    amenities: ['Historic quarter', 'Mountain view', 'Private courtyard', 'Shabbat friendly', 'Workspace'],
     crop: 'right'
   }
 ];
@@ -146,77 +164,42 @@ function Header({ onList }) {
   );
 }
 
-function GuestPicker({ value, onChange }) {
+function LuxuryFinder({ search, setSearch, onSearch }) {
+  const [step, setStep] = useState(0);
+  const steps = [
+    { label: 'Destination', question: 'Where would you like to stay?' },
+    { label: 'Arrival', question: 'When will you arrive?' },
+    { label: 'Departure', question: 'When will you leave?' },
+    { label: 'Guests', question: 'Who is joining you?' },
+    { label: 'Experience', question: 'What would make the stay exceptional?' }
+  ];
+  const experiences = ['Any luxury', 'Sea view', 'Private pool', 'Old City', 'Walk to the beach'];
+  const canContinue = step === 0 || step === 3 || step === 4 || (step === 1 ? search.checkIn : search.checkOut);
+  const finish = () => { onSearch(); setStep(0); };
   return (
-    <div className="guest-popover">
-      <div>
-        <strong>Guests</strong>
-        <span>Ages 2 and up</span>
+    <div className="finder-card" aria-label="Luxury stay finder">
+      <div className="finder-topline"><div><Sparkles size={15} /> Private stay concierge</div><span>{step + 1} / {steps.length}</span></div>
+      <div className="finder-progress" aria-hidden="true">{steps.map((item, index) => <span className={index <= step ? 'active' : ''} key={item.label} />)}</div>
+      <div className="finder-question"><span>{steps[step].label}</span><h2>{steps[step].question}</h2></div>
+      <div className="finder-control">
+        {step === 0 && <div className="choice-grid choice-grid--cities">{['All','Jerusalem','Tel Aviv','Safed','Tiberias'].map((city) => <button type="button" className={search.city === city ? 'selected' : ''} onClick={() => setSearch({ ...search, city })} key={city}><MapPin size={17} /> {city === 'All' ? 'Anywhere in Israel' : city}</button>)}</div>}
+        {step === 1 && <label className="finder-input"><CalendarDays size={21} /><input autoFocus type="date" value={search.checkIn} onChange={(e) => setSearch({ ...search, checkIn: e.target.value, checkOut: '' })} /></label>}
+        {step === 2 && <label className="finder-input"><CalendarDays size={21} /><input autoFocus type="date" min={search.checkIn} value={search.checkOut} onChange={(e) => setSearch({ ...search, checkOut: e.target.value })} /></label>}
+        {step === 3 && <div className="guest-question"><button type="button" onClick={() => setSearch({ ...search, guests: Math.max(1, search.guests - 1) })}><Minus size={20} /></button><div><strong>{search.guests}</strong><span>guest{search.guests > 1 ? 's' : ''}</span></div><button type="button" onClick={() => setSearch({ ...search, guests: Math.min(16, search.guests + 1) })}>+</button></div>}
+        {step === 4 && <div className="choice-grid choice-grid--experiences">{experiences.map((experience) => <button type="button" className={search.experience === experience ? 'selected' : ''} onClick={() => setSearch({ ...search, experience })} key={experience}>{experience}</button>)}</div>}
       </div>
-      <div className="stepper">
-        <button onClick={() => onChange(Math.max(1, value - 1))}><Minus size={15} /></button>
-        <b>{value}</b>
-        <button onClick={() => onChange(Math.min(16, value + 1))}>+</button>
-      </div>
+      <div className="finder-actions">{step > 0 ? <button className="finder-back" type="button" onClick={() => setStep(step - 1)}><ChevronLeft size={18} /> Back</button> : <span />}<button className="finder-next" type="button" disabled={!canContinue} onClick={() => step === steps.length - 1 ? finish() : setStep(step + 1)}>{step === steps.length - 1 ? <>Show my stays <Search size={18} /></> : <>Next <ArrowRight size={18} /></>}</button></div>
     </div>
-  );
-}
-
-function SearchBar({ search, setSearch, onSubmit }) {
-  const [showGuests, setShowGuests] = useState(false);
-  return (
-    <form className="search-bar" onSubmit={onSubmit}>
-      <label className="search-field search-field--where">
-        <span>Where</span>
-        <select value={search.city} onChange={(e) => setSearch({ ...search, city: e.target.value })}>
-          <option value="All">Anywhere in Israel</option>
-          <option>Jerusalem</option>
-          <option>Tel Aviv</option>
-          <option>Safed</option>
-          <option>Tiberias</option>
-        </select>
-        <MapPin size={18} />
-      </label>
-      <label className="search-field">
-        <span>Check in</span>
-        <input type="date" value={search.checkIn} onChange={(e) => setSearch({ ...search, checkIn: e.target.value })} />
-        <CalendarDays size={18} />
-      </label>
-      <label className="search-field">
-        <span>Check out</span>
-        <input type="date" value={search.checkOut} min={search.checkIn} onChange={(e) => setSearch({ ...search, checkOut: e.target.value })} />
-        <CalendarDays size={18} />
-      </label>
-      <div className="search-field search-field--guests">
-        <button type="button" onClick={() => setShowGuests(!showGuests)}>
-          <span>Who</span>
-          <b>{search.guests} guest{search.guests > 1 ? 's' : ''}</b>
-          <Users size={18} />
-        </button>
-        {showGuests && <GuestPicker value={search.guests} onChange={(guests) => setSearch({ ...search, guests })} />}
-      </div>
-      <button className="search-submit" aria-label="Search stays"><Search size={22} /><span>Search</span></button>
-    </form>
   );
 }
 
 function Hero({ search, setSearch, onSearch, onList }) {
   return (
-    <section className="hero" id="top">
-      <div className="hero-shade" />
-      <div className="shell hero-content">
-        <div className="hero-copy">
-          <div className="eyebrow eyebrow--light"><Sparkles size={15} /> Handpicked homes across Israel</div>
-          <h1>Stay in Israel.<br /><i>Feel at home.</i></h1>
-          <p>Exceptional short-term homes with local care, clear standards and a team that actually answers.</p>
-        </div>
-        <SearchBar search={search} setSearch={setSearch} onSubmit={onSearch} />
-        <div className="hero-owner">
-          <span>Own a home in Israel?</span>
-          <button onClick={onList}>See what it could earn <ArrowRight size={16} /></button>
-        </div>
-      </div>
-    </section>
+    <section className="hero" id="top"><div className="hero-shade" /><div className="shell hero-content">
+      <div className="hero-copy"><div className="eyebrow eyebrow--light"><Sparkles size={15} /> Israel’s private collection of exceptional homes</div><h1>Arrive as a guest.<br /><i>Live exceptionally.</i></h1><p>Ultra-luxury short stays, personally selected and supported by a private local concierge.</p></div>
+      <LuxuryFinder search={search} setSearch={setSearch} onSearch={onSearch} />
+      <div className="hero-owner"><span>Own an exceptional home in Israel?</span><button onClick={onList}>See what it could earn <ArrowRight size={16} /></button></div>
+    </div></section>
   );
 }
 
@@ -237,40 +220,25 @@ function PropertyCard({ property, saved, onSave, onBook }) {
           <span><Star size={14} fill="currentColor" /> {property.rating}</span>
         </div>
         <h3>{property.name}</h3>
-        <p>{property.type} · {property.guests} guests · {property.beds} beds</p>
+        <p>{property.type} · {property.feature}</p>
+        <div className="property-specs"><span><Users size={14} /> {property.guests}</span><span><BedDouble size={14} /> {property.beds}</span><span><Bath size={14} /> {property.baths}</span><span><House size={14} /> {property.size} m²</span></div>
         <div className="property-bottom">
           <div><strong>{money(property.price)}</strong> <span>/ night</span></div>
-          <button onClick={() => onBook(property)}>View stay</button>
+          <button onClick={() => onBook(property)}>Review home</button>
         </div>
       </div>
     </article>
   );
 }
 
-function Stays({ city, setCity, filtered, saved, onSave, onBook }) {
+function Stays({ city, setCity, filtered, saved, onSave, onBook, search, hasSearched }) {
   const cities = ['All', 'Jerusalem', 'Tel Aviv', 'Safed', 'Tiberias'];
   return (
     <section className="section shell" id="stays">
-      <div className="section-head">
-        <div>
-          <div className="eyebrow">Explore Israel</div>
-          <h2>Find a stay worth remembering.</h2>
-        </div>
-        <a href="#stays">View all homes <ArrowRight size={17} /></a>
-      </div>
-      <div className="filter-row">
-        <div className="city-tabs">
-          {cities.map((item) => <button className={city === item ? 'active' : ''} onClick={() => setCity(item)} key={item}>{item}</button>)}
-        </div>
-        <button className="filters-button">Filters <ChevronDown size={15} /></button>
-      </div>
-      {filtered.length ? (
-        <div className="property-grid">
-          {filtered.map((property) => <PropertyCard key={property.id} property={property} saved={saved.includes(property.id)} onSave={onSave} onBook={onBook} />)}
-        </div>
-      ) : (
-        <div className="empty-state"><Search size={28} /><h3>No matching homes yet</h3><p>Try another city or fewer guests.</p></div>
-      )}
+      <div className="section-head"><div><div className="eyebrow">{hasSearched ? 'Your private shortlist' : 'The Khotel collection'}</div><h2>{hasSearched ? <>{filtered.length} exceptional stay{filtered.length === 1 ? '' : 's'} selected.</> : 'Homes worthy of the journey.'}</h2></div><a href="#stays">View all homes <ArrowRight size={17} /></a></div>
+      {hasSearched && <div className="results-summary"><span><MapPin size={15} /> {search.city === 'All' ? 'Israel' : search.city}</span><span><CalendarDays size={15} /> {search.checkIn} — {search.checkOut}</span><span><Users size={15} /> {search.guests} guest{search.guests > 1 ? 's' : ''}</span><span><Sparkles size={15} /> {search.experience}</span><a href="#top">Edit search</a></div>}
+      <div className="filter-row"><div className="city-tabs">{cities.map((item) => <button className={city === item ? 'active' : ''} onClick={() => setCity(item)} key={item}>{item}</button>)}</div><button className="filters-button">Filters <ChevronDown size={15} /></button></div>
+      {filtered.length ? <div className="property-grid">{filtered.map((property) => <PropertyCard key={property.id} property={property} saved={saved.includes(property.id)} onSave={onSave} onBook={onBook} />)}</div> : <div className="empty-state"><Search size={28} /><h3>No exact match yet</h3><p>Try another destination or experience. Our concierge can also source a private stay for you.</p></div>}
     </section>
   );
 }
@@ -343,39 +311,23 @@ function Footer({ onList }) {
   );
 }
 
-function BookingModal({ property, onClose }) {
-  const [stage, setStage] = useState('form');
-  const [dates, setDates] = useState({ checkIn: '', checkOut: '', guests: 2, name: '', email: '' });
-  const nights = useMemo(() => {
-    if (!dates.checkIn || !dates.checkOut) return 3;
-    return Math.max(1, Math.ceil((new Date(dates.checkOut) - new Date(dates.checkIn)) / 86400000));
-  }, [dates.checkIn, dates.checkOut]);
-  const subtotal = property.price * nights;
-  const total = subtotal + 290;
-  const submit = (e) => { e.preventDefault(); setStage('success'); };
+function PropertyModal({ property, search, onClose }) {
+  const nights = useMemo(() => !search.checkIn || !search.checkOut ? 3 : Math.max(1, Math.ceil((new Date(search.checkOut) - new Date(search.checkIn)) / 86400000)), [search.checkIn, search.checkOut]);
+  const total = property.price * nights + 650;
+  const stayDates = search.checkIn && search.checkOut ? search.checkIn + ' to ' + search.checkOut : 'flexible dates';
+  const inquiry = 'Hello Khotel Stays, I would like to request ' + property.name + ' in ' + property.city + ' for ' + stayDates + ', for ' + search.guests + ' guest' + (search.guests > 1 ? 's' : '') + '. Please confirm availability and the final price.';
+  const whatsappUrl = 'https://wa.me/?text=' + encodeURIComponent(inquiry);
+  const emailUrl = 'mailto:?subject=' + encodeURIComponent('Booking request — ' + property.name) + '&body=' + encodeURIComponent(inquiry);
   return (
-    <div className="modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="booking-modal">
-        <button className="modal-close" onClick={onClose}><X /></button>
-        {stage === 'success' ? (
-          <div className="success-state"><div className="success-icon"><Check /></div><div className="eyebrow">Request received</div><h2>Your stay is one step closer.</h2><p>We’ll confirm availability for <strong>{property.name}</strong> and send the booking details to {dates.email}.</p><button onClick={onClose}>Done</button></div>
-        ) : (
-          <>
-            <div className="booking-photo"><img src={property.image} alt="" /><span>{property.city}</span></div>
-            <div className="booking-body">
-              <div className="eyebrow">Reserve your stay</div><h2>{property.name}</h2><p className="booking-meta"><MapPin size={15} /> {property.area}, {property.city} · {property.guests} guests</p>
-              <form onSubmit={submit}>
-                <div className="form-row"><label>Check in<input required type="date" value={dates.checkIn} onChange={(e) => setDates({ ...dates, checkIn: e.target.value })} /></label><label>Check out<input required type="date" min={dates.checkIn} value={dates.checkOut} onChange={(e) => setDates({ ...dates, checkOut: e.target.value })} /></label></div>
-                <label>Guests<select value={dates.guests} onChange={(e) => setDates({ ...dates, guests: e.target.value })}>{[1,2,3,4,5,6,7,8].filter(n => n <= property.guests).map(n => <option key={n}>{n}</option>)}</select></label>
-                <div className="form-row"><label>Full name<input required placeholder="Your name" value={dates.name} onChange={(e) => setDates({ ...dates, name: e.target.value })} /></label><label>Email<input required type="email" placeholder="you@email.com" value={dates.email} onChange={(e) => setDates({ ...dates, email: e.target.value })} /></label></div>
-                <div className="price-breakdown"><div><span>{money(property.price)} × {nights} nights</span><b>{money(subtotal)}</b></div><div><span>Cleaning & guest care</span><b>₪290</b></div><div className="price-total"><span>Total</span><strong>{money(total)}</strong></div></div>
-                <button className="primary-wide" type="submit">Request to book</button><small className="form-note">You won’t be charged yet. Khotel will confirm availability first.</small>
-              </form>
-            </div>
-          </>
-        )}
+    <div className="modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}><div className="booking-modal property-modal">
+      <button className="modal-close" onClick={onClose} aria-label="Close property details"><X /></button>
+      <div className="booking-photo"><img src={property.image} alt={property.name + ' in ' + property.city} /><span>{property.tag} · {property.city}</span></div>
+      <div className="booking-body"><div className="property-modal-scroll"><div className="eyebrow">Private residence</div><h2>{property.name}</h2><p className="booking-meta"><MapPin size={15} /> {property.area}, {property.city} <Star size={14} fill="currentColor" /> {property.rating} ({property.reviews})</p><p className="property-description">{property.description}</p>
+        <div className="modal-specs"><div><Users size={19} /><strong>{property.guests}</strong><span>Guests</span></div><div><BedDouble size={19} /><strong>{property.beds}</strong><span>Bedrooms</span></div><div><Bath size={19} /><strong>{property.baths}</strong><span>Bathrooms</span></div><div><House size={19} /><strong>{property.size}</strong><span>Square metres</span></div></div>
+        <div className="amenities-block"><h3>Signature details</h3><div>{property.amenities.map((amenity) => <span key={amenity}><Check size={14} /> {amenity}</span>)}</div></div></div>
+        <div className="booking-panel"><div className="booking-price"><span>Estimated stay</span><strong>{money(total)}</strong><small>{money(property.price)} × {nights} nights + private guest care</small></div><div className="booking-summary"><span><CalendarDays size={15} /> {stayDates}</span><span><Users size={15} /> {search.guests} guest{search.guests > 1 ? 's' : ''}</span></div><a className="booking-choice whatsapp-choice" href={whatsappUrl} target="_blank" rel="noreferrer"><MessageCircle size={19} /> Book with WhatsApp</a><a className="booking-choice email-choice" href={emailUrl}><Mail size={19} /> Book with email</a><small className="booking-note">No payment now. Your private concierge confirms availability and the final rate first.</small></div>
       </div>
-    </div>
+    </div></div>
   );
 }
 
@@ -420,23 +372,14 @@ function App() {
   const [saved, setSaved] = useState([]);
   const [booking, setBooking] = useState(null);
   const [listing, setListing] = useState(false);
-  const [search, setSearch] = useState({ city: 'All', checkIn: '', checkOut: '', guests: 2 });
-  const filtered = properties.filter((p) => (city === 'All' || p.city === city) && p.guests >= search.guests);
-  const onSearch = (e) => { e.preventDefault(); setCity(search.city); document.querySelector('#stays')?.scrollIntoView({ behavior: 'smooth' }); };
+  const [hasSearched, setHasSearched] = useState(false);
+  const [search, setSearch] = useState({ city: 'All', checkIn: '', checkOut: '', guests: 2, experience: 'Any luxury' });
+  const experienceMatches = (property) => { if (search.experience === 'Any luxury') return true; const terms = (property.feature + ' ' + property.amenities.join(' ')).toLowerCase(); if (search.experience === 'Old City') return terms.includes('old city') || terms.includes('historic quarter'); return terms.includes(search.experience.toLowerCase()); };
+  const filtered = properties.filter((p) => (city === 'All' || p.city === city) && p.guests >= search.guests && experienceMatches(p));
+  const onSearch = () => { setCity(search.city); setHasSearched(true); window.setTimeout(() => document.querySelector('#stays')?.scrollIntoView({ behavior: 'smooth' }), 50); };
   const toggleSave = (id) => setSaved((prev) => prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]);
   useEffect(() => { document.body.style.overflow = booking || listing ? 'hidden' : ''; return () => { document.body.style.overflow = ''; }; }, [booking, listing]);
-  return <>
-    <Header onList={() => setListing(true)} />
-    <main>
-      <Hero search={search} setSearch={setSearch} onSearch={onSearch} onList={() => setListing(true)} />
-      <Stays city={city} setCity={setCity} filtered={filtered} saved={saved} onSave={toggleSave} onBook={setBooking} />
-      <TrustStrip />
-      <OwnerSection onList={() => setListing(true)} />
-    </main>
-    <Footer onList={() => setListing(true)} />
-    {booking && <BookingModal property={booking} onClose={() => setBooking(null)} />}
-    {listing && <ListModal onClose={() => setListing(false)} />}
-  </>;
+  return <><Header onList={() => setListing(true)} /><main><Hero search={search} setSearch={setSearch} onSearch={onSearch} onList={() => setListing(true)} /><Stays city={city} setCity={setCity} filtered={filtered} saved={saved} onSave={toggleSave} onBook={setBooking} search={search} hasSearched={hasSearched} /><TrustStrip /><OwnerSection onList={() => setListing(true)} /></main><Footer onList={() => setListing(true)} />{booking && <PropertyModal property={booking} search={search} onClose={() => setBooking(null)} />}{listing && <ListModal onClose={() => setListing(false)} />}</>;
 }
 
 createRoot(document.getElementById('root')).render(<App />);
