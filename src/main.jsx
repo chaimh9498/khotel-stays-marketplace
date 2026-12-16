@@ -299,7 +299,7 @@ function Footer({ onList }) {
     <footer>
       <div className="shell footer-grid">
         <div><Logo light /><p>Exceptional short-term homes across Israel, managed with hotel-level care.</p></div>
-        <div><h4>Guests</h4><a href="#stays">Browse stays</a><a href="#how">Why Khotel</a><a href="#footer">Guest support</a></div>
+        <div><h4>Guests</h4><a href="#stays">Browse stays</a><a href="why-khotel.html">Why Khotel</a><a href="#footer">Guest support</a></div>
         <div><h4>Owners</h4><button onClick={onList}>List your property</button><a href="#owners">Income estimate</a><a href="#footer">Owner support</a></div>
         <div><h4>Destinations</h4><a href="#stays">Jerusalem</a><a href="#stays">Tel Aviv</a><a href="#stays">Safed & Tiberias</a></div>
       </div>
