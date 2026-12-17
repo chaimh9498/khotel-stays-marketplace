@@ -122,6 +122,39 @@ a { color: inherit; text-decoration: none; }
 .estimate span, .estimate small { display: block; color: var(--muted); font-size: 12px; }
 .estimate strong { display: block; font-family: 'Playfair Display', serif; font-size: 38px; margin: 5px 0; }
 .calculator > button { width: 100%; border: 0; background: var(--rust); color: #fff; border-radius: 9px; padding: 15px; font-weight: 600; cursor: pointer; }
+.owner-estimator { position: relative; min-height: 515px; background: #f7f3e9; color: var(--ink); padding: 32px; border-radius: 18px; box-shadow: 28px 28px 0 rgba(255,255,255,.04); display: flex; flex-direction: column; }
+.owner-estimator h3 { font-family: 'Playfair Display', serif; font-size: 30px; line-height: 1.12; font-weight: 500; margin: 18px 0 15px; }
+.owner-estimator-progress { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 18px; }
+.owner-estimator-progress span { height: 3px; border-radius: 4px; background: #dcd6ca; }
+.owner-estimator-progress span.active { background: var(--rust); }
+.owner-estimator-control { min-height: 250px; display: flex; align-items: center; }
+.owner-choice-grid { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.owner-choice-grid button, .owner-feature-grid button { min-height: 54px; border: 1px solid #d8d2c7; border-radius: 10px; background: #fff; padding: 10px; cursor: pointer; font-weight: 600; }
+.owner-choice-grid button.selected, .owner-feature-grid button.selected { background: var(--deep); border-color: var(--deep); color: #fff; }
+.owner-counter { width: 100%; display: flex; align-items: center; justify-content: center; gap: 29px; }
+.owner-counter button { width: 48px; height: 48px; border: 1px solid #d8d2c7; border-radius: 50%; background: #fff; display: grid; place-items: center; cursor: pointer; font-size: 25px; }
+.owner-counter div { min-width: 115px; text-align: center; }
+.owner-counter strong { display: block; font-family: 'Playfair Display', serif; font-size: 48px; line-height: 1; font-weight: 500; }
+.owner-counter span { display: block; margin-top: 7px; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 1.2px; }
+.owner-feature-grid { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.owner-feature-grid button { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 11px; }
+.owner-nights { width: 100%; text-align: center; }
+.owner-nights span { display: block; color: var(--muted); }
+.owner-nights strong { color: var(--ink); font-family: 'Playfair Display', serif; font-size: 48px; font-weight: 500; margin-right: 5px; }
+.owner-nights input { display: block; width: 100%; margin-top: 28px; accent-color: var(--rust); }
+.owner-estimator-actions { display: flex; align-items: center; justify-content: space-between; padding-top: 16px; border-top: 1px solid #ded8cc; }
+.owner-estimator-actions button { border: 0; cursor: pointer; display: flex; align-items: center; gap: 7px; font-weight: 600; }
+.owner-result { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+.owner-result > span { color: var(--rust); text-transform: uppercase; letter-spacing: 1.5px; font-size: 10px; font-weight: 600; }
+.owner-result h3 { font-size: 38px; margin: 12px 0 18px; }
+.owner-result h3 small { font: 500 12px 'DM Sans', sans-serif; color: var(--muted); }
+.owner-result > div { padding: 17px 0; border-block: 1px solid #ddd7cb; }
+.owner-result > div span, .owner-result > div strong { display: block; }
+.owner-result > div span { color: var(--muted); font-size: 11px; }
+.owner-result > div strong { margin-top: 4px; font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 500; }
+.owner-result p { color: var(--muted); font-size: 11px; line-height: 1.55; margin: 17px 0; }
+.owner-result > button:not(.owner-restart) { border: 0; border-radius: 9px; background: var(--rust); color: #fff; min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; cursor: pointer; }
+.owner-restart { border: 0; background: transparent; color: var(--muted); margin: 12px auto 0; font-size: 11px; text-decoration: underline; cursor: pointer; }
 
 footer { background: #102720; color: #fff; padding-top: 68px; }
 .footer-grid { display: grid; grid-template-columns: 2fr repeat(3, 1fr); gap: 55px; padding-bottom: 60px; }
@@ -219,6 +252,11 @@ footer { background: #102720; color: #fff; padding-top: 68px; }
   .owner-copy h2 { font-size: 46px; }
   .owner-note { display: block; margin: 13px 0 0; }
   .calculator { padding: 25px; }
+  .owner-estimator { padding: 24px 19px; min-height: 520px; }
+  .owner-estimator h3 { font-size: 27px; }
+  .owner-estimator-control { min-height: 270px; }
+  .owner-choice-grid, .owner-feature-grid { grid-template-columns: 1fr; }
+  .owner-choice-grid button, .owner-feature-grid button { min-height: 45px; }
   .footer-grid { grid-template-columns: 1fr 1fr; }
   .footer-grid > div:first-child { grid-column: span 2; }
   .footer-bottom { flex-direction: column; gap: 8px; }

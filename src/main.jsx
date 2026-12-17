@@ -2,134 +2,14 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
   ArrowRight, Bath, BedDouble, CalendarDays, Check, ChevronDown, ChevronLeft,
-  ChevronRight, CircleUserRound, Heart, House, KeyRound, Mail, MapPin, Menu, MessageCircle, Minus,
-  Search, ShieldCheck, Sparkles, Star, Users, WalletCards, X
+  ChevronRight, Heart, House, KeyRound, Mail, MapPin, Menu, MessageCircle, Minus,
+  Search, ShieldCheck, Sparkles, Users, X
 } from 'lucide-react';
 import './styles.css';
+import { nightlyRateRange, properties } from './properties';
 
-const properties = [
-  {
-    id: 1,
-    name: 'The Mamilla Terrace',
-    city: 'Jerusalem',
-    area: 'Mamilla',
-    type: 'Entire apartment',
-    price: 1280,
-    guests: 6,
-    beds: 3,
-    baths: 2,
-    rating: 4.97,
-    reviews: 61,
-    tag: 'Guest favourite',
-    image: 'https://khotelstays.com/assets/property-1-CS5YXHOt.jpg',
-    feature: 'Old City view',
-    size: 240,
-    description: 'A refined residence above Mamilla with a private terrace, generous entertaining spaces and uninterrupted views toward Jerusalem’s Old City walls.',
-    amenities: ['Old City view', 'Private terrace', 'Concierge', 'Premium kitchen', 'Shabbat friendly']
-  },
-  {
-    id: 2,
-    name: 'Blue Horizon Penthouse',
-    city: 'Tel Aviv',
-    area: 'Hilton Beach',
-    type: 'Entire penthouse',
-    price: 1690,
-    guests: 5,
-    beds: 2,
-    baths: 2,
-    rating: 4.99,
-    reviews: 43,
-    tag: 'Rare find',
-    image: 'https://khotelstays.com/assets/property-2-B70DpP-y.jpg',
-    feature: 'Sea view',
-    size: 210,
-    description: 'A light-filled penthouse overlooking the Mediterranean, designed for effortless indoor-outdoor living steps from Hilton Beach.',
-    amenities: ['Sea view', 'Rooftop terrace', 'Beach access', 'Designer kitchen', 'Private parking']
-  },
-  {
-    id: 3,
-    name: 'Stone Courtyard House',
-    city: 'Jerusalem',
-    area: 'German Colony',
-    type: 'Entire home',
-    price: 940,
-    guests: 8,
-    beds: 4,
-    baths: 2.5,
-    rating: 4.93,
-    reviews: 38,
-    tag: 'Family pick',
-    image: 'https://khotelstays.com/assets/property-3-CDmjuAtm.jpg',
-    feature: 'Private courtyard',
-    size: 320,
-    description: 'An elegant family home in the German Colony with original Jerusalem stone, expansive rooms and a secluded courtyard for private gatherings.',
-    amenities: ['Private courtyard', 'Family sized', 'Chef kitchen', 'Shabbat friendly', 'Quiet street'],
-    crop: 'right'
-  },
-  {
-    id: 4,
-    name: 'Neve Tzedek Loft',
-    city: 'Tel Aviv',
-    area: 'Neve Tzedek',
-    type: 'Design loft',
-    price: 790,
-    guests: 4,
-    beds: 2,
-    baths: 1,
-    rating: 4.95,
-    reviews: 29,
-    tag: 'New',
-    image: 'https://khotelstays.com/assets/property-4-Bx3g2WxI.jpg',
-    feature: 'Walk to the beach',
-    size: 145,
-    description: 'A carefully curated design loft in historic Neve Tzedek, combining gallery-like interiors with the best of Tel Aviv at your doorstep.',
-    amenities: ['Walk to the beach', 'Design interior', 'Balcony', 'Smart home', 'Workspace'],
-    crop: 'left'
-  },
-  {
-    id: 5,
-    name: 'Galilee Family Villa',
-    city: 'Tiberias',
-    area: 'Kinneret',
-    type: 'Entire villa',
-    price: 1120,
-    guests: 10,
-    beds: 5,
-    baths: 3,
-    rating: 4.91,
-    reviews: 26,
-    tag: 'Pool',
-    image: 'https://khotelstays.com/assets/property-1-CS5YXHOt.jpg',
-    feature: 'Kinneret view',
-    size: 380,
-    description: 'A private Galilee villa created for memorable family escapes, with generous grounds and panoramic views across the Kinneret.',
-    amenities: ['Private pool', 'Kinneret view', 'Large garden', 'Outdoor dining', 'Family sized'],
-    crop: 'center'
-  },
-  {
-    id: 6,
-    name: 'Artists’ Quarter Hideaway',
-    city: 'Safed',
-    area: 'Old City',
-    type: 'Stone guesthouse',
-    price: 610,
-    guests: 4,
-    beds: 2,
-    baths: 1,
-    rating: 4.96,
-    reviews: 47,
-    tag: 'Peaceful',
-    image: 'https://khotelstays.com/assets/property-2-B70DpP-y.jpg',
-    feature: 'Historic quarter',
-    size: 120,
-    description: 'A peaceful stone hideaway woven into Safed’s Artists’ Quarter, combining historic character with discreet modern comfort.',
-    amenities: ['Historic quarter', 'Mountain view', 'Private courtyard', 'Shabbat friendly', 'Workspace'],
-    crop: 'right'
-  }
-];
-
-const money = (value) => new Intl.NumberFormat('en-IL', {
-  style: 'currency', currency: 'ILS', maximumFractionDigits: 0
+const money = (value, currency = 'USD') => new Intl.NumberFormat('en-US', {
+  style: 'currency', currency, maximumFractionDigits: 0
 }).format(value);
 
 function Logo({ light = false }) {
@@ -154,7 +34,6 @@ function Header({ onList }) {
         </nav>
         <div className="header-actions">
           <button className="text-button" onClick={onList}>List your property</button>
-          <button className="account-button" aria-label="Account"><CircleUserRound size={22} /></button>
           <button className="menu-button" onClick={() => setOpen(!open)} aria-label="Open menu">
             {open ? <X /> : <Menu />}
           </button>
@@ -201,27 +80,29 @@ function Hero({ search, setSearch, onSearch }) {
 }
 
 function PropertyCard({ property, saved, onSave, onBook }) {
+  const [photo, setPhoto] = useState(0);
+  const nextPhoto = () => setPhoto((current) => (current + 1) % property.images.length);
   return (
     <article className="property-card">
       <div className="property-image-wrap">
-        <img className={`property-image crop-${property.crop || 'center'}`} src={property.image} alt={`${property.name} in ${property.city}`} />
-        <span className="property-tag">{property.tag}</span>
+        <img className="property-image" src={property.images[photo]} alt={`${property.name} in ${property.city}`} />
+        <span className="property-tag">Verified listing</span>
         <button className={saved ? 'save saved' : 'save'} onClick={() => onSave(property.id)} aria-label="Save property">
           <Heart size={21} fill={saved ? 'currentColor' : 'none'} />
         </button>
-        <button className="image-next" aria-label="Next photo"><ChevronRight size={18} /></button>
+        {property.images.length > 1 && <button className="image-next" onClick={nextPhoto} aria-label="Next photo"><ChevronRight size={18} /></button>}
       </div>
       <div className="property-content">
         <div className="property-line">
           <span>{property.city} · {property.area}</span>
-          <span><Star size={14} fill="currentColor" /> {property.rating}</span>
+          <span>{property.verifiedSource}</span>
         </div>
         <h3>{property.name}</h3>
-        <p>{property.type} · {property.feature}</p>
-        <div className="property-specs"><span><Users size={14} /> {property.guests}</span><span><BedDouble size={14} /> {property.beds}</span><span><Bath size={14} /> {property.baths}</span><span><House size={14} /> {property.size} m²</span></div>
+        <p>{property.type} · {property.amenities[0] || 'Private residence'}</p>
+        <div className="property-specs"><span><Users size={14} /> {property.guests} guests</span><span><BedDouble size={14} /> {property.beds} bedrooms</span><span><Bath size={14} /> {property.baths} baths</span></div>
         <div className="property-bottom">
-          <div><strong>{money(property.price)}</strong> <span>/ night</span></div>
-          <button onClick={() => onBook(property)}>Review home</button>
+          <div><strong>{money(property.price, property.currency)}</strong> <span>/ night</span></div>
+          <button onClick={() => onBook(property)}>View property</button>
         </div>
       </div>
     </article>
@@ -242,10 +123,10 @@ function Stays({ city, setCity, filtered, saved, onSave, onBook, search, hasSear
 
 function TrustStrip() {
   const items = [
-    [ShieldCheck, 'Personally checked', 'Every home meets our stay-ready standard.'],
-    [KeyRound, 'Smooth arrival', 'Clear check-in and local help when needed.'],
-    [Sparkles, 'Hotel-level clean', 'Professional turnovers and quality linens.'],
-    [Users, 'Real human support', 'A local team is reachable throughout your stay.']
+    [ShieldCheck, 'Verified details', 'Property facts and source information are reviewed before publishing.'],
+    [KeyRound, 'Direct requests', 'Ask about availability by WhatsApp or email before committing.'],
+    [Sparkles, 'Curated homes', 'Search a focused collection of quality stays across Israel.'],
+    [Users, 'Human confirmation', 'A real person confirms the dates, final price and next steps.']
   ];
   return (
     <section className="trust shell" id="how">
@@ -256,39 +137,70 @@ function TrustStrip() {
   );
 }
 
+function OwnerEstimator({ onList }) {
+  const steps = [
+    'Where is your property?',
+    'What kind of property is it?',
+    'How many bedrooms does it have?',
+    'How many guests can it comfortably host?',
+    'How would you describe its style?',
+    'Which premium features does it offer?',
+    'How many nights could it be available each month?'
+  ];
+  const [step, setStep] = useState(0);
+  const [form, setForm] = useState({ city: 'Jerusalem', type: 'Apartment', beds: 2, guests: 4, style: 'Premium', features: [], nights: 18 });
+  const update = (key, value) => setForm((current) => ({ ...current, [key]: value }));
+  const toggleFeature = (feature) => update('features', form.features.includes(feature) ? form.features.filter((item) => item !== feature) : [...form.features, feature]);
+  const range = useMemo(() => nightlyRateRange(form), [form]);
+  const monthlyLow = Math.round(range.low * form.nights * .5 / 50) * 50;
+  const monthlyHigh = Math.round(range.high * form.nights * .7 / 50) * 50;
+  const result = step === steps.length;
+  const choice = (key, options) => <div className="owner-choice-grid">{options.map((option) => <button type="button" className={form[key] === option ? 'selected' : ''} onClick={() => update(key, option)} key={option}>{option}</button>)}</div>;
+  return (
+    <div className="owner-estimator">
+      <div className="calculator-head"><House size={22} /><span>Property earning estimate</span></div>
+      <div className="owner-estimator-progress" aria-hidden="true">{steps.map((_, index) => <span className={index <= step ? 'active' : ''} key={index} />)}</div>
+      {!result ? <>
+        <h3>{steps[step]}</h3>
+        <div className="owner-estimator-control">
+          {step === 0 && choice('city', ['Jerusalem', 'Safed', 'Tiberias'])}
+          {step === 1 && choice('type', ['Apartment', 'Villa', 'Penthouse', 'Suite'])}
+          {step === 2 && <div className="owner-counter"><button onClick={() => update('beds', Math.max(1, form.beds - 1))}><Minus size={18} /></button><div><strong>{form.beds}</strong><span>bedroom{form.beds === 1 ? '' : 's'}</span></div><button onClick={() => update('beds', Math.min(12, form.beds + 1))}>+</button></div>}
+          {step === 3 && <div className="owner-counter"><button onClick={() => update('guests', Math.max(1, form.guests - 1))}><Minus size={18} /></button><div><strong>{form.guests}</strong><span>guest{form.guests === 1 ? '' : 's'}</span></div><button onClick={() => update('guests', Math.min(30, form.guests + 1))}>+</button></div>}
+          {step === 4 && choice('style', ['Comfortable', 'Premium', 'Exceptional'])}
+          {step === 5 && <div className="owner-feature-grid">{['View', 'Balcony or garden', 'Pool or jacuzzi', 'Kosher / Shabbat ready', 'Parking or elevator'].map((feature) => <button type="button" className={form.features.includes(feature) ? 'selected' : ''} onClick={() => toggleFeature(feature)} key={feature}><Check size={15} /> {feature}</button>)}</div>}
+          {step === 6 && <label className="owner-nights"><span><strong>{form.nights}</strong> available nights</span><input type="range" min="4" max="30" value={form.nights} onChange={(event) => update('nights', Number(event.target.value))} /></label>}
+        </div>
+        <div className="owner-estimator-actions">{step > 0 ? <button className="finder-back" onClick={() => setStep(step - 1)}><ChevronLeft size={18} /> Back</button> : <span />}<button className="finder-next" onClick={() => setStep(step + 1)}>Next <ArrowRight size={18} /></button></div>
+      </> : <div className="owner-result">
+        <span>Preliminary listed-rate estimate</span>
+        <h3>{money(range.low)}–{money(range.high)} <small>/ night</small></h3>
+        <div><span>Potential monthly gross</span><strong>{money(monthlyLow)}–{money(monthlyHigh)}</strong></div>
+        <p>Based on {range.comparables} comparable Khotel inventory listings and an assumed 50–70% booking rate across your available nights. This is an initial range, not a guaranteed return.</p>
+        <button onClick={onList}>Get my exact property review <ArrowRight size={17} /></button>
+        <button className="owner-restart" onClick={() => setStep(0)}>Change my answers</button>
+      </div>}
+    </div>
+  );
+}
+
 function OwnerSection({ onList }) {
-  const [nights, setNights] = useState(16);
-  const [rate, setRate] = useState(850);
-  const estimate = nights * rate;
   return (
     <section className="owner-section" id="owners">
       <div className="shell owner-grid">
         <div className="owner-copy">
           <div className="eyebrow eyebrow--light">For property owners</div>
           <h2>Your property should earn.<br /><i>Not sit empty.</i></h2>
-          <p>List with Khotel Stays and we’ll help with presentation, pricing, guest care and every detail between check-in and checkout.</p>
+          <p>List your home with Khotel Stays, reach guests looking for quality properties, and confirm every inquiry directly by WhatsApp or email.</p>
           <ul>
             <li><Check size={17} /> You choose when your home is available</li>
-            <li><Check size={17} /> We market it to guests looking for quality</li>
-            <li><Check size={17} /> Local support, cleaning and guest screening</li>
+            <li><Check size={17} /> We present it to guests searching across Israel</li>
+            <li><Check size={17} /> You approve availability and the final price</li>
           </ul>
           <button className="cream-button" onClick={onList}>List your property <ArrowRight size={18} /></button>
           <span className="owner-note">Free to apply · No commitment</span>
         </div>
-        <div className="calculator">
-          <div className="calculator-head"><WalletCards size={22} /><span>Income estimator</span></div>
-          <h3>What could your home earn?</h3>
-          <label>
-            <span>Available nights per month <b>{nights}</b></span>
-            <input type="range" min="4" max="30" value={nights} onChange={(e) => setNights(+e.target.value)} />
-          </label>
-          <label>
-            <span>Estimated nightly rate</span>
-            <div className="rate-input"><span>₪</span><input type="number" min="300" step="50" value={rate} onChange={(e) => setRate(+e.target.value || 0)} /></div>
-          </label>
-          <div className="estimate"><span>Estimated monthly revenue</span><strong>{money(estimate)}</strong><small>Before management fees and expenses</small></div>
-          <button onClick={onList}>Get a free property review</button>
-        </div>
+        <OwnerEstimator onList={onList} />
       </div>
     </section>
   );
@@ -298,7 +210,7 @@ function Footer({ onList }) {
   return (
     <footer>
       <div className="shell footer-grid">
-        <div><Logo light /><p>Exceptional short-term homes across Israel, managed with hotel-level care.</p></div>
+        <div><Logo light /><p>Exceptional short-term homes across Israel, available to request directly by WhatsApp or email.</p></div>
         <div><h4>Guests</h4><a href="#stays">Browse stays</a><a href="why-khotel.html">Why Khotel</a><a href="#footer">Guest support</a></div>
         <div><h4>Owners</h4><button onClick={onList}>List your property</button><a href="#owners">Income estimate</a><a href="#footer">Owner support</a></div>
         <div><h4>Destinations</h4><a href="homes/miron/villas/">Miron villas</a><a href="#stays">Jerusalem</a><a href="#stays">Tel Aviv</a><a href="#stays">Safed & Tiberias</a></div>
@@ -310,19 +222,19 @@ function Footer({ onList }) {
 
 function PropertyModal({ property, search, onClose }) {
   const nights = useMemo(() => !search.checkIn || !search.checkOut ? 3 : Math.max(1, Math.ceil((new Date(search.checkOut) - new Date(search.checkIn)) / 86400000)), [search.checkIn, search.checkOut]);
-  const total = property.price * nights + 650;
+  const total = property.price * nights;
   const stayDates = search.checkIn && search.checkOut ? search.checkIn + ' to ' + search.checkOut : 'flexible dates';
   const inquiry = 'Hello Khotel Stays, I would like to request ' + property.name + ' in ' + property.city + ' for ' + stayDates + ', for ' + search.guests + ' guest' + (search.guests > 1 ? 's' : '') + '. Please confirm availability and the final price.';
-  const whatsappUrl = 'https://wa.me/?text=' + encodeURIComponent(inquiry);
-  const emailUrl = 'mailto:?subject=' + encodeURIComponent('Booking request — ' + property.name) + '&body=' + encodeURIComponent(inquiry);
+  const whatsappUrl = 'https://wa.me/19293410448?text=' + encodeURIComponent(inquiry);
+  const emailUrl = 'mailto:khotelstays@gmail.com?subject=' + encodeURIComponent('Booking request — ' + property.name) + '&body=' + encodeURIComponent(inquiry);
   return (
     <div className="modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}><div className="booking-modal property-modal">
       <button className="modal-close" onClick={onClose} aria-label="Close property details"><X /></button>
-      <div className="booking-photo"><img src={property.image} alt={property.name + ' in ' + property.city} /><span>{property.tag} · {property.city}</span></div>
-      <div className="booking-body"><div className="property-modal-scroll"><div className="eyebrow">Private residence</div><h2>{property.name}</h2><p className="booking-meta"><MapPin size={15} /> {property.area}, {property.city} <Star size={14} fill="currentColor" /> {property.rating} ({property.reviews})</p><p className="property-description">{property.description}</p>
-        <div className="modal-specs"><div><Users size={19} /><strong>{property.guests}</strong><span>Guests</span></div><div><BedDouble size={19} /><strong>{property.beds}</strong><span>Bedrooms</span></div><div><Bath size={19} /><strong>{property.baths}</strong><span>Bathrooms</span></div><div><House size={19} /><strong>{property.size}</strong><span>Square metres</span></div></div>
+      <div className="booking-photo"><img src={property.image} alt={property.name + ' in ' + property.city} /><span>Verified listing · {property.city}</span></div>
+      <div className="booking-body"><div className="property-modal-scroll"><div className="eyebrow">Private residence</div><h2>{property.name}</h2><p className="booking-meta"><MapPin size={15} /> {property.area}, {property.city}</p><p className="property-description">{property.description}</p>
+        <div className="modal-specs"><div><Users size={19} /><strong>{property.guests}</strong><span>Guests</span></div><div><BedDouble size={19} /><strong>{property.beds}</strong><span>Bedrooms</span></div><div><Bath size={19} /><strong>{property.baths}</strong><span>Bathrooms</span></div><div><House size={19} /><strong>{property.type}</strong><span>Property type</span></div></div>
         <div className="amenities-block"><h3>Signature details</h3><div>{property.amenities.map((amenity) => <span key={amenity}><Check size={14} /> {amenity}</span>)}</div></div></div>
-        <div className="booking-panel"><div className="booking-price"><span>Estimated stay</span><strong>{money(total)}</strong><small>{money(property.price)} × {nights} nights + private guest care</small></div><div className="booking-summary"><span><CalendarDays size={15} /> {stayDates}</span><span><Users size={15} /> {search.guests} guest{search.guests > 1 ? 's' : ''}</span></div><a className="booking-choice whatsapp-choice" href={whatsappUrl} target="_blank" rel="noreferrer"><MessageCircle size={19} /> Book with WhatsApp</a><a className="booking-choice email-choice" href={emailUrl}><Mail size={19} /> Book with email</a><small className="booking-note">No payment now. Your private concierge confirms availability and the final rate first.</small></div>
+        <div className="booking-panel"><div className="booking-price"><span>Published-rate estimate</span><strong>{money(total, property.currency)}</strong><small>{money(property.price, property.currency)} × {nights} nights</small></div><div className="booking-summary"><span><CalendarDays size={15} /> {stayDates}</span><span><Users size={15} /> {search.guests} guest{search.guests > 1 ? 's' : ''}</span></div><a className="booking-choice whatsapp-choice" href={whatsappUrl} target="_blank" rel="noreferrer"><MessageCircle size={19} /> Book with WhatsApp</a><a className="booking-choice email-choice" href={emailUrl}><Mail size={19} /> Book with email</a><small className="booking-note">No payment now. Khotel confirms availability, dates and the final price before booking.</small></div>
       </div>
     </div></div>
   );
@@ -333,12 +245,27 @@ function ListModal({ onClose }) {
   const [done, setDone] = useState(false);
   const [form, setForm] = useState({ city: '', type: '', bedrooms: '2', name: '', email: '', phone: '', note: '' });
   const update = (key, value) => setForm({ ...form, [key]: value });
-  const next = (e) => { e.preventDefault(); step < 2 ? setStep(2) : setDone(true); };
+  const next = (e) => {
+    e.preventDefault();
+    if (step < 2) return setStep(2);
+    const message = [
+      'Hello Khotel Stays, I would like to list my property.',
+      `City: ${form.city}`,
+      `Property type: ${form.type}`,
+      `Bedrooms: ${form.bedrooms}`,
+      `Name: ${form.name}`,
+      `Email: ${form.email}`,
+      `Phone / WhatsApp: ${form.phone}`,
+      form.note ? `Additional details: ${form.note}` : ''
+    ].filter(Boolean).join('\n');
+    window.open(`https://wa.me/19293410448?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
+    setDone(true);
+  };
   return (
     <div className="modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className="list-modal">
         <button className="modal-close" onClick={onClose}><X /></button>
-        {done ? <div className="success-state"><div className="success-icon"><Check /></div><div className="eyebrow">Application sent</div><h2>Let’s make your home work harder.</h2><p>Thanks, {form.name}. We’ll review the property details and contact you within one business day.</p><button onClick={onClose}>Done</button></div> : <>
+        {done ? <div className="success-state"><div className="success-icon"><Check /></div><div className="eyebrow">WhatsApp ready</div><h2>Send your property details.</h2><p>Thanks, {form.name}. WhatsApp has opened with your information. Press send there and Khotel can review your property.</p><button onClick={onClose}>Done</button></div> : <>
           <div className="list-modal-head"><Logo /><div className="step-label">Step {step} of 2</div><div className="progress"><span style={{ width: `${step * 50}%` }} /></div></div>
           <div className="list-body">
             <div className="eyebrow">List with Khotel</div>
@@ -371,7 +298,7 @@ function App() {
   const [listing, setListing] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
   const [search, setSearch] = useState({ city: 'All', checkIn: '', checkOut: '', guests: 2, experience: 'Any luxury' });
-  const experienceMatches = (property) => { if (search.experience === 'Any luxury') return true; const terms = (property.feature + ' ' + property.amenities.join(' ')).toLowerCase(); if (search.experience === 'Old City') return terms.includes('old city') || terms.includes('historic quarter'); return terms.includes(search.experience.toLowerCase()); };
+  const experienceMatches = (property) => { if (search.experience === 'Any luxury') return true; const terms = (property.type + ' ' + property.description + ' ' + property.amenities.join(' ')).toLowerCase(); if (search.experience === 'Old City') return terms.includes('old city') || terms.includes('historic'); return terms.includes(search.experience.toLowerCase()); };
   const filtered = properties.filter((p) => (city === 'All' || p.city === city) && p.guests >= search.guests && experienceMatches(p));
   const onSearch = () => { setCity(search.city); setHasSearched(true); window.setTimeout(() => document.querySelector('#stays')?.scrollIntoView({ behavior: 'smooth' }), 50); };
   const toggleSave = (id) => setSaved((prev) => prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]);
