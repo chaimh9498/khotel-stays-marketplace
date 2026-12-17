@@ -1,7 +1,7 @@
 /* SEO destination collection and reusable villa-detail template */
 .destination-page, .villa-detail-page { background: var(--paper); }
 .destination-hero { min-height: 720px; position: relative; display: flex; align-items: flex-end; color: #fff; overflow: hidden; }
-.destination-hero--miron { background: url('https://khotelstays.com/assets/hero-villa-D5oeJRn5.jpg') center 52%/cover no-repeat; }
+.destination-hero--miron { background: url('/assets/khotel-hero.jpg') center 52%/cover no-repeat; }
 .destination-overlay { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(6,24,18,.9) 0%, rgba(7,28,21,.5) 56%, rgba(8,28,22,.12) 100%), linear-gradient(0deg, rgba(7,24,19,.68), transparent 55%); }
 .destination-hero-content { position: relative; z-index: 1; padding-bottom: 82px; }
 .destination-breadcrumbs { display: flex; gap: 9px; align-items: center; margin-bottom: 55px; color: rgba(255,255,255,.58); font-size: 11px; text-transform: uppercase; letter-spacing: 1.2px; }
@@ -42,7 +42,7 @@
 .destination-features p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.7; }
 .destination-guide { padding: 110px 0; background: #f0ebdf; }
 .destination-guide-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 85px; align-items: center; }
-.destination-guide-image { min-height: 620px; border-radius: 18px; background: url('https://khotelstays.com/assets/property-3-CDmjuAtm.jpg') center/cover no-repeat; box-shadow: 25px 25px 0 #e5dccb; }
+.destination-guide-image { min-height: 620px; border-radius: 18px; background: url('/assets/property-3.jpg') center/cover no-repeat; box-shadow: 25px 25px 0 #e5dccb; }
 .destination-guide h2 { margin: 15px 0 26px; font-size: clamp(42px, 5vw, 62px); }
 .destination-guide article p { color: #59615d; font-size: 15px; line-height: 1.8; }
 .destination-guide article > a { display: inline-flex; gap: 20px; align-items: center; margin-top: 20px; border-bottom: 1px solid var(--ink); padding-bottom: 5px; font-size: 13px; font-weight: 600; }

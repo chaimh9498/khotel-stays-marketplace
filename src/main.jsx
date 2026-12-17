@@ -6,7 +6,7 @@ import {
   Search, ShieldCheck, Sparkles, Users, X
 } from 'lucide-react';
 import './styles.css';
-import { nightlyRateRange, properties } from './properties';
+import { mediaUrl, nightlyRateRange, properties, propertyUrl } from './properties';
 
 const money = (value, currency = 'USD') => new Intl.NumberFormat('en-US', {
   style: 'currency', currency, maximumFractionDigits: 0
@@ -15,7 +15,7 @@ const money = (value, currency = 'USD') => new Intl.NumberFormat('en-US', {
 function Logo({ light = false }) {
   return (
     <a className={`logo ${light ? 'logo--light' : ''}`} href="#top" aria-label="Khotel Stays home">
-      <img className="logo-art" src="https://khotelstays.com/assets/villa-logo-CDkounKh.png" alt="" />
+      <img className="logo-art" src={mediaUrl('assets/khotel-logo.png')} alt="" />
       <span>Khotel <em>Stays</em></span>
     </a>
   );
@@ -73,24 +73,30 @@ function LuxuryFinder({ search, setSearch, onSearch }) {
 
 function Hero({ search, setSearch, onSearch }) {
   return (
-    <section className="hero" id="top"><div className="hero-shade" /><div className="shell hero-content">
+    <section className="hero" id="top" style={{ backgroundImage: `url(${mediaUrl('assets/khotel-hero.jpg')})` }}><div className="hero-shade" /><div className="shell hero-content">
       <LuxuryFinder search={search} setSearch={setSearch} onSearch={onSearch} />
     </div></section>
   );
 }
 
-function PropertyCard({ property, saved, onSave, onBook }) {
+function PropertyCard({ property, saved, onSave }) {
   const [photo, setPhoto] = useState(0);
   const nextPhoto = () => setPhoto((current) => (current + 1) % property.images.length);
+  const previousPhoto = () => setPhoto((current) => (current - 1 + property.images.length) % property.images.length);
   return (
     <article className="property-card">
+      <a className="property-card-hitbox" href={propertyUrl(property)} aria-label={`View ${property.name}`} />
       <div className="property-image-wrap">
-        <img className="property-image" src={property.images[photo]} alt={`${property.name} in ${property.city}`} />
+        <img className="property-image" src={mediaUrl(property.images[photo])} alt={`${property.name} in ${property.city}`} loading="lazy" />
         <span className="property-tag">Verified listing</span>
-        <button className={saved ? 'save saved' : 'save'} onClick={() => onSave(property.id)} aria-label="Save property">
+        <button className={saved ? 'save saved' : 'save'} onClick={() => onSave(property.id)} aria-label={saved ? 'Remove saved property' : 'Save property'}>
           <Heart size={21} fill={saved ? 'currentColor' : 'none'} />
         </button>
-        {property.images.length > 1 && <button className="image-next" onClick={nextPhoto} aria-label="Next photo"><ChevronRight size={18} /></button>}
+        {property.images.length > 1 && <>
+          <button className="image-previous" onClick={previousPhoto} aria-label="Previous photo"><ChevronLeft size={18} /></button>
+          <button className="image-next" onClick={nextPhoto} aria-label="Next photo"><ChevronRight size={18} /></button>
+          <div className="image-dots" aria-hidden="true">{property.images.slice(0, 5).map((image, index) => <span className={index === Math.min(photo, 4) ? 'active' : ''} key={image} />)}</div>
+        </>}
       </div>
       <div className="property-content">
         <div className="property-line">
@@ -102,21 +108,21 @@ function PropertyCard({ property, saved, onSave, onBook }) {
         <div className="property-specs"><span><Users size={14} /> {property.guests} guests</span><span><BedDouble size={14} /> {property.beds} bedrooms</span><span><Bath size={14} /> {property.baths} baths</span></div>
         <div className="property-bottom">
           <div><strong>{money(property.price, property.currency)}</strong> <span>/ night</span></div>
-          <button onClick={() => onBook(property)}>View property</button>
+          <span className="view-property">View property</span>
         </div>
       </div>
     </article>
   );
 }
 
-function Stays({ city, setCity, filtered, saved, onSave, onBook, search, hasSearched }) {
+function Stays({ city, setCity, filtered, saved, onSave, search, hasSearched }) {
   const cities = ['All', 'Jerusalem', 'Tel Aviv', 'Safed', 'Tiberias'];
   return (
     <section className="section shell" id="stays">
       <div className="section-head"><div><div className="eyebrow">{hasSearched ? 'Your private shortlist' : 'The Khotel collection'}</div><h2>{hasSearched ? <>{filtered.length} exceptional stay{filtered.length === 1 ? '' : 's'} selected.</> : 'Homes worthy of the journey.'}</h2></div><a href="#stays">View all homes <ArrowRight size={17} /></a></div>
       {hasSearched && <div className="results-summary"><span><MapPin size={15} /> {search.city === 'All' ? 'Israel' : search.city}</span><span><CalendarDays size={15} /> {search.checkIn} — {search.checkOut}</span><span><Users size={15} /> {search.guests} guest{search.guests > 1 ? 's' : ''}</span><span><Sparkles size={15} /> {search.experience}</span><a href="#top">Edit search</a></div>}
       <div className="filter-row"><div className="city-tabs">{cities.map((item) => <button className={city === item ? 'active' : ''} onClick={() => setCity(item)} key={item}>{item}</button>)}</div><button className="filters-button">Filters <ChevronDown size={15} /></button></div>
-      {filtered.length ? <div className="property-grid">{filtered.map((property) => <PropertyCard key={property.id} property={property} saved={saved.includes(property.id)} onSave={onSave} onBook={onBook} />)}</div> : <div className="empty-state"><Search size={28} /><h3>No exact match yet</h3><p>Try another destination or experience. Our concierge can also source a private stay for you.</p></div>}
+      {filtered.length ? <div className="property-grid">{filtered.map((property) => <PropertyCard key={property.id} property={property} saved={saved.includes(property.id)} onSave={onSave} />)}</div> : <div className="empty-state"><Search size={28} /><h3>No exact match yet</h3><p>Try another destination or experience. Our concierge can also source a private stay for you.</p></div>}
     </section>
   );
 }
@@ -294,7 +300,6 @@ function ListModal({ onClose }) {
 function App() {
   const [city, setCity] = useState('All');
   const [saved, setSaved] = useState([]);
-  const [booking, setBooking] = useState(null);
   const [listing, setListing] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
   const [search, setSearch] = useState({ city: 'All', checkIn: '', checkOut: '', guests: 2, experience: 'Any luxury' });
@@ -302,8 +307,8 @@ function App() {
   const filtered = properties.filter((p) => (city === 'All' || p.city === city) && p.guests >= search.guests && experienceMatches(p));
   const onSearch = () => { setCity(search.city); setHasSearched(true); window.setTimeout(() => document.querySelector('#stays')?.scrollIntoView({ behavior: 'smooth' }), 50); };
   const toggleSave = (id) => setSaved((prev) => prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]);
-  useEffect(() => { document.body.style.overflow = booking || listing ? 'hidden' : ''; return () => { document.body.style.overflow = ''; }; }, [booking, listing]);
-  return <><Header onList={() => setListing(true)} /><main><Hero search={search} setSearch={setSearch} onSearch={onSearch} onList={() => setListing(true)} /><Stays city={city} setCity={setCity} filtered={filtered} saved={saved} onSave={toggleSave} onBook={setBooking} search={search} hasSearched={hasSearched} /><TrustStrip /><OwnerSection onList={() => setListing(true)} /></main><Footer onList={() => setListing(true)} />{booking && <PropertyModal property={booking} search={search} onClose={() => setBooking(null)} />}{listing && <ListModal onClose={() => setListing(false)} />}</>;
+  useEffect(() => { document.body.style.overflow = listing ? 'hidden' : ''; return () => { document.body.style.overflow = ''; }; }, [listing]);
+  return <><Header onList={() => setListing(true)} /><main><Hero search={search} setSearch={setSearch} onSearch={onSearch} onList={() => setListing(true)} /><Stays city={city} setCity={setCity} filtered={filtered} saved={saved} onSave={toggleSave} search={search} hasSearched={hasSearched} /><TrustStrip /><OwnerSection onList={() => setListing(true)} /></main><Footer onList={() => setListing(true)} />{listing && <ListModal onClose={() => setListing(false)} />}</>;
 }
 
 createRoot(document.getElementById('root')).render(<App />);

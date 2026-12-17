@@ -2,11 +2,12 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { ArrowRight, HeartHandshake, MapPin, ShieldCheck, Sparkles, Users } from 'lucide-react';
 import './styles.css';
+import { mediaUrl } from './properties';
 
 function StoryLogo({ light = false }) {
   return (
     <a className={`logo ${light ? 'logo--light' : ''}`} href="./" aria-label="Khotel Stays home">
-      <img className="logo-art" src="https://khotelstays.com/assets/villa-logo-CDkounKh.png" alt="" />
+      <img className="logo-art" src={mediaUrl('assets/khotel-logo.png')} alt="" />
       <span>Khotel <em>Stays</em></span>
     </a>
   );
@@ -61,7 +62,7 @@ function WhyKhotel() {
     <>
       <StoryHeader />
       <main>
-        <section className="story-hero">
+        <section className="story-hero" style={{ backgroundImage: `url(${mediaUrl('assets/khotel-hero.jpg')})` }}>
           <div className="shell story-hero-content">
             <div className="story-kicker"><Sparkles size={15} /> Why Khotel</div>
             <h1>Luxury should feel effortless.<br /><i>Not uncertain.</i></h1>
@@ -82,7 +83,7 @@ function WhyKhotel() {
           <p>Khotel was created to close that gap. We bring together distinctive private residences and a more considered standard of hospitality, so guests can choose a home for its personality and still arrive with confidence.</p>
 
           <figure className="story-feature-image">
-            <img src="https://khotelstays.com/assets/property-2-B70DpP-y.jpg" alt="Luxury residence overlooking the Mediterranean in Israel" />
+            <img src={mediaUrl('assets/property-2.jpg')} alt="Luxury residence overlooking the Mediterranean in Israel" />
             <figcaption>Distinctive homes, presented clearly and prepared with care.</figcaption>
           </figure>
 
