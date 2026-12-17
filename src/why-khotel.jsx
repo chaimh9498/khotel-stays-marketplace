@@ -49,7 +49,7 @@ function StoryFooter() {
         <div><StoryLogo light /><p>Exceptional short-term homes across Israel, selected and supported with hotel-level care.</p></div>
         <div><h4>Guests</h4><a href="./#stays">Browse stays</a><a href="why-khotel.html">Why Khotel</a><a href="./#footer">Guest support</a></div>
         <div><h4>Owners</h4><a href="./#owners">List your property</a><a href="./#owners">Income estimate</a><a href="./#footer">Owner support</a></div>
-        <div><h4>Destinations</h4><a href="./#stays">Jerusalem</a><a href="./#stays">Tel Aviv</a><a href="./#stays">Safed & Tiberias</a></div>
+        <div><h4>Destinations</h4><a href="homes/miron/villas/">Miron villas</a><a href="./#stays">Jerusalem</a><a href="./#stays">Tel Aviv</a><a href="./#stays">Safed & Tiberias</a></div>
       </div>
       <div className="shell footer-bottom"><span>© 2026 Khotel Stays</span><span>Privacy · Terms · Accessibility</span></div>
     </footer>
